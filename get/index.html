@@ -65,6 +65,41 @@ const LIVE = { ios: true, android: true };
   if (isAndroid && LIVE.android) nav.prepend(android);   // Android phones: Google Play first
   else if (isIos && LIVE.ios) nav.prepend(ios);          // iPhones: App Store first; computers show both side by side
 })();
+/* CAMPAIGN PASSTHROUGH (added 2 Dec 2026 for the Meta ads test): when this page is opened from a tagged link
+   (?utm_source=meta&utm_campaign=...&utm_content=...), the store buttons carry the tag on, so the stores can count installs per campaign.
+   Google Play: shows up in Play Console (acquisition / UTM campaigns). App Store: needs Apple's provider token,
+   copied once from App Store Connect > Analytics > Acquisition > Campaigns > "Generate campaign link" (the number after pt=). Until it is filled in, iPhone links stay plain. */
+const APPLE_PT = '';
+(function () {
+  try {
+    const q = new URLSearchParams(location.search);
+    const src = q.get('utm_source');
+    if (!src) return;
+    const camp = q.get('utm_campaign') || '', med = q.get('utm_medium') || '', cont = q.get('utm_content') || '';
+    const android = document.getElementById('storeAndroid'), ios = document.getElementById('storeIos');
+    if (android) {
+      const ref = 'utm_source=' + src + (med ? '&utm_medium=' + med : '') + (camp ? '&utm_campaign=' + camp : '') + (cont ? '&utm_content=' + cont : '');
+      android.href += '&referrer=' + encodeURIComponent(ref);
+    }
+    if (ios && APPLE_PT) {
+      const ct = [camp, cont].filter(Boolean).join('_').slice(0, 40) || src;
+      ios.href += (ios.href.indexOf('?') > -1 ? '&' : '?') + 'pt=' + APPLE_PT + '&ct=' + encodeURIComponent(ct) + '&mt=8';
+    }
+  } catch (e) {}
+})();
+</script>
+<script>
+/* ---- analytics (PostHog, cookieless, no autocapture, no recordings), same project and key as the app and the home page: counts page visits and store-button taps only ---- */
+const PH_KEY = 'phc_qo4wiAUHZxUNwLi2nGGmHVEUX4cZxUcMNEMy5vxG6jBW';
+(function () {
+  !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group identify setPersonProperties alias".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+  posthog.init(PH_KEY, { api_host: 'https://us.i.posthog.com', persistence: 'memory', capture_pageview: true, autocapture: false, disable_session_recording: true });
+  const ua = navigator.userAgent || '';
+  const dev = /iPhone|iPad|iPod/.test(ua) ? 'ios' : /Android/.test(ua) ? 'android' : 'other';
+  posthog.register({ app: 'ocd', page: 'get', platform: 'web', device: dev });
+  const q = new URLSearchParams(location.search);
+  document.querySelectorAll('.store').forEach(a => a.addEventListener('click', () => { try { posthog.capture('store_click', { store: a.id === 'storeIos' ? 'app_store' : 'google_play', utm_source: q.get('utm_source') || undefined, utm_campaign: q.get('utm_campaign') || undefined, utm_content: q.get('utm_content') || undefined }, { transport: 'sendBeacon' }); } catch (e) {} }));
+})();
 </script>
 </body>
 </html>
