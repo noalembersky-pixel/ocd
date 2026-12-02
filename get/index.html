@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ffffff">
 <title>Get OCD: Off, Closed, Done</title>
-<meta name="description" content="OCD: Off, Closed, Done. A tiny checklist for everything you check before leaving the house. Coming soon to the App Store and Google Play.">
+<meta name="description" content="OCD: Off, Closed, Done. A tiny checklist for everything you check before leaving the house. Free on the App Store and Google Play.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Get OCD: Off, Closed, Done">
-<meta property="og:description" content="Stop walking back to check the door. Coming soon to the App Store and Google Play.">
+<meta property="og:description" content="Stop walking back to check the door. Free on the App Store and Google Play.">
 <meta property="og:url" content="https://ocd.oatmealmorning.com/get/">
 <meta property="og:image" content="https://ocd.oatmealmorning.com/preview.png">
 <link rel="icon" href="https://ocd.oatmealmorning.com/icon.png">
@@ -17,10 +17,17 @@
 <style>
 .get-hero h1{font-size:30px;line-height:1.15;margin:6px 0 10px}
 .get-hero .sub{font-size:18px}
-.soon{display:inline-block;background:var(--lavender);color:var(--accent);border-radius:999px;padding:10px 18px;font-weight:700;margin-top:18px}
-/* Launch day: the two official store badges go in .stores (Apple and Google artwork, unmodified), App Store first on iPhone, Google Play first on Android. */
-.stores{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:22px}
-.stores img{height:52px;width:auto}
+/* Official store badges (same files as SK8's site, artwork unmodified), self-hosted: no third-party requests. */
+.stores{display:flex;flex-direction:column;gap:14px;align-items:center;margin:26px auto 0}
+.store{display:block;line-height:0;border-radius:9px;transition:transform .12s ease}
+.store img{height:60px;width:auto;display:block}
+.store:hover{text-decoration:none;transform:translateY(-1px)}
+@media (min-width:640px){.stores{flex-direction:row;gap:18px;justify-content:center}.store img{height:64px}}
+.soon[hidden]{display:none}
+.soon{display:inline-block;background:var(--lavender);color:var(--accent);border-radius:999px;padding:10px 18px;font-weight:700;margin-top:22px}
+.facts{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 10px;padding:0;margin:24px 0 0}
+.facts li{background:var(--lavender);color:var(--accent);border-radius:999px;padding:6px 14px;font-weight:700;font-size:15px}
+.foot{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;margin-top:40px;font-size:15px}
 </style>
 </head>
 <body>
@@ -29,12 +36,35 @@
     <img class="art" src="/icon.png" alt="">
     <h1>OCD: Off, Closed, Done</h1>
     <p class="sub">Stop walking back to check the door. A tiny checklist for everything you check before leaving the house.</p>
-    <!-- Store links (live once each listing is public):
-         App Store:   https://apps.apple.com/app/id6837927706
-         Google Play: https://play.google.com/store/apps/details?id=com.oatmealmorning.ocd -->
-    <p class="soon">Coming soon to the App Store and Google Play</p>
+    <nav class="stores" id="stores" aria-label="Download">
+      <a class="store" id="storeIos" href="https://apps.apple.com/app/id6837927706" rel="noopener"><img src="/badge-app-store.svg" alt="Download on the App Store" width="180" height="60"></a>
+      <a class="store" id="storeAndroid" href="https://play.google.com/store/apps/details?id=com.oatmealmorning.ocd" rel="noopener"><img src="/badge-google-play.png" alt="Get it on Google Play" width="202" height="60"></a>
+    </nav>
+    <p class="soon" id="soon" hidden>Coming soon to the App Store and Google Play</p>
+    <ul class="facts">
+      <li>Free</li>
+      <li>No ads</li>
+    </ul>
   </section>
-  <p class="sub" style="text-align:center;margin-top:40px"><a href="https://oatmealmorning.com/">by Oatmeal Morning</a></p>
+  <p class="sub" style="text-align:center;margin-top:28px"><a href="https://oatmealmorning.com/">by Oatmeal Morning</a></p>
+  <nav class="foot"><a href="/support/">Help</a><a href="/privacy/">Privacy</a><a href="mailto:oatmealmorningstudio@gmail.com">oatmealmorningstudio@gmail.com</a></nav>
 </div>
+<script>
+/* LAUNCH-DAY SWITCHES (same as SK8): a store set to false has no button.
+   While BOTH are false the page shows "Coming soon to the App Store and Google Play" instead.
+   iOS released before Google? Set android:false until the Play listing is public. */
+const LIVE = { ios: true, android: true };
+(function () {
+  const ua = navigator.userAgent || '';
+  const isIos = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/.test(ua);
+  const nav = document.getElementById('stores'), ios = document.getElementById('storeIos'), android = document.getElementById('storeAndroid');
+  if (!LIVE.ios) ios.remove();
+  if (!LIVE.android) android.remove();
+  if (!LIVE.ios && !LIVE.android) { nav.remove(); document.getElementById('soon').hidden = false; }
+  if (isAndroid && LIVE.android) nav.prepend(android);   // Android phones: Google Play first
+  else if (isIos && LIVE.ios) nav.prepend(ios);          // iPhones: App Store first; computers show both side by side
+})();
+</script>
 </body>
 </html>
